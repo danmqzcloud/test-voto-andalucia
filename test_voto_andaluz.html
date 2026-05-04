@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de voto · Andalucía 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: #f5f0e8;
+    color: #1a1a1a;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .header p { font-size: 0.95rem; color: #555; font-weight: 300; }
+
+  .flag-bar {
+    display: flex;
+    height: 6px;
+    margin-bottom: 32px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .flag-bar div:nth-child(1) { flex: 1; background: #009b48; }
+  .flag-bar div:nth-child(2) { flex: 1; background: #ffffff; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; }
+  .flag-bar div:nth-child(3) { flex: 1; background: #009b48; }
+
+  .progress-wrap { margin-bottom: 28px; }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .progress-bar { height: 4px; background: #ddd; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #1a1a1a; border-radius: 2px; transition: width 0.4s ease; }
+
+  .question-card {
+    background: white;
+    border: 2px solid #1a1a1a;
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 4px 4px 0px #1a1a1a;
+    animation: fadeSlide 0.3s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 20px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    background: #f5f0e8;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    padding: 12px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.92rem;
+    color: #1a1a1a;
+    transition: all 0.15s ease;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover { border-color: #1a1a1a; background: #ede8dc; transform: translateX(3px); }
+  .option-btn.selected { background: #1a1a1a; border-color: #1a1a1a; color: white; transform: translateX(3px); }
+
+  .nav-row { display: flex; gap: 12px; margin-top: 16px; justify-content: flex-end; }
+
+  .btn {
+    padding: 11px 24px;
+    border: 2px solid #1a1a1a;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  .btn-primary { background: #1a1a1a; color: white; box-shadow: 3px 3px 0px #888; }
+  .btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #888; }
+  .btn-primary:disabled { background: #ccc; border-color: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: transparent; color: #1a1a1a; }
+  .btn-secondary:hover { background: #ede8dc; }
+
+  .results-wrap { display: none; }
+
+  .results-header { text-align: center; margin-bottom: 32px; }
+  .results-header h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; margin-bottom: 6px; }
+  .results-header p { color: #666; font-size: 0.9rem; }
+  .trophy { font-size: 1.5rem; margin-bottom: 8px; }
+
+  .party-result {
+    background: white;
+    border: 2px solid #1a1a1a;
+    border-radius: 4px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
+    box-shadow: 3px 3px 0px #1a1a1a;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .party-result.top { border-width: 3px; box-shadow: 5px 5px 0px #1a1a1a; background: #f5f0e8; }
+
+  .party-rank {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #ccc;
+    width: 30px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .party-result.top .party-rank { color: #1a1a1a; }
+
+  .party-info { flex: 1; }
+  .party-name { font-weight: 700; font-size: 1rem; margin-bottom: 5px; }
+  .party-bar-wrap { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .party-bar { height: 100%; border-radius: 4px; width: 0%; transition: width 1s ease; }
+
+  .party-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    flex-shrink: 0;
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .disclaimer {
+    margin-top: 24px;
+    padding: 16px;
+    background: #ede8dc;
+    border-left: 4px solid #1a1a1a;
+    font-size: 0.82rem;
+    color: #555;
+    line-height: 1.5;
+  }
+
+  .restart-btn {
+    display: block;
+    margin: 24px auto 0;
+    padding: 12px 32px;
+    background: white;
+    border: 2px solid #1a1a1a;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 3px 3px 0px #1a1a1a;
+    transition: all 0.15s;
+  }
+  .restart-btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0px #1a1a1a; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>¿A quién votar<br>el 17-M?</h1>
+    <p>Test de orientación de voto · Elecciones Andalucía 2026</p>
+  </div>
+
+  <div class="flag-bar"><div></div><div></div><div></div></div>
+
+  <div id="questionWrap">
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progressLabel">Pregunta 1 de 12</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="question-tag" id="questionTag"></div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="nav-row">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevQ()" style="visibility:hidden">← Anterior</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQ()" disabled>Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-wrap" id="resultsWrap">
+    <div class="results-header">
+      <div class="trophy">🗳️</div>
+      <h2>Tus resultados</h2>
+      <p>Basado en tus respuestas, esto es con quién coincides más en política concreta</p>
+    </div>
+    <div id="resultsContainer"></div>
+    <div class="disclaimer">
+      <strong>Recuerda:</strong> Este test es una orientación basada en posiciones programáticas generales. No sustituye el análisis personal de los programas completos, ni tiene en cuenta factores como la confianza en el candidato, el voto útil o el historial de cada partido en el gobierno.
+    </div>
+    <button class="restart-btn" onclick="restart()">↺ Repetir el test</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    tag: "Fiscalidad",
+    text: "¿Qué política fiscal prefieres para Andalucía?",
+    options: [
+      { text: "Bajada generalizada de impuestos autonómicos (IRPF, sucesiones, transmisiones...)", scores: { PP:3, PSOE:0, Vox:2, AdA:0, PorA:0, SALF:3 } },
+      { text: "Mantener impuestos actuales e invertir más en servicios públicos", scores: { PP:1, PSOE:3, Vox:0, AdA:1, PorA:2, SALF:0 } },
+      { text: "Subir impuestos a rentas altas y grandes empresas para redistribuir más", scores: { PP:0, PSOE:1, Vox:0, AdA:3, PorA:3, SALF:0 } },
+      { text: "Eliminar casi todos los impuestos autonómicos, especialmente para rentas bajas", scores: { PP:0, PSOE:0, Vox:1, AdA:0, PorA:0, SALF:3 } },
+    ]
+  },
+  {
+    tag: "Sanidad pública",
+    text: "Sobre la sanidad pública andaluza, ¿qué postura te representa más?",
+    options: [
+      { text: "La gestión actual es razonable; hay que reducir listas de espera con más eficiencia y algo de colaboración privada", scores: { PP:3, PSOE:0, Vox:2, AdA:0, PorA:0, SALF:1 } },
+      { text: "Hay que aumentar la inversión pública y revertir las concesiones privadas que se han ido haciendo", scores: { PP:0, PSOE:3, Vox:0, AdA:2, PorA:3, SALF:0 } },
+      { text: "La colaboración público-privada es positiva si reduce las esperas; el resultado es lo que importa", scores: { PP:2, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:2 } },
+      { text: "La sanidad debe ser 100% pública y blindarse legalmente frente a cualquier privatización futura", scores: { PP:0, PSOE:1, Vox:0, AdA:3, PorA:3, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Vivienda",
+    text: "¿Cómo debe abordarse el problema de la vivienda en Andalucía?",
+    options: [
+      { text: "Facilitando la construcción de nueva vivienda y con desgravaciones fiscales para compradores", scores: { PP:3, PSOE:0, Vox:2, AdA:0, PorA:0, SALF:2 } },
+      { text: "Creando un parque de vivienda pública de alquiler asequible y regulando el mercado", scores: { PP:0, PSOE:3, Vox:0, AdA:2, PorA:3, SALF:0 } },
+      { text: "Protegiendo al propietario: desalojo rápido de ocupas y simplificación de trámites", scores: { PP:1, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:3 } },
+      { text: "Con medidas radicales: control de precios de alquiler y expropiación de pisos vacíos de fondos de inversión", scores: { PP:0, PSOE:0, Vox:0, AdA:3, PorA:2, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Inmigración",
+    text: "¿Qué política de inmigración debería aplicar la Junta de Andalucía?",
+    options: [
+      { text: "Ordenar y controlar los flujos, priorizando a quienes cumplen la ley y contribuyen", scores: { PP:3, PSOE:0, Vox:1, AdA:0, PorA:0, SALF:1 } },
+      { text: "Garantizar los derechos de todas las personas, independientemente de su situación legal", scores: { PP:0, PSOE:3, Vox:0, AdA:3, PorA:3, SALF:0 } },
+      { text: "Endurecer las políticas: expulsión de ilegales y prioridad absoluta para españoles en servicios", scores: { PP:0, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:3 } },
+      { text: "Abordar las causas: cooperación internacional, regularización y acabar con la precariedad laboral de los migrantes", scores: { PP:0, PSOE:1, Vox:0, AdA:3, PorA:2, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Agua y medioambiente",
+    text: "Sobre la gestión del agua y el medioambiente en Andalucía:",
+    options: [
+      { text: "Modernizar el regadío y gestionar bien los recursos sin frenar la agricultura ni el desarrollo", scores: { PP:3, PSOE:1, Vox:2, AdA:0, PorA:0, SALF:1 } },
+      { text: "Es urgente un pacto del agua y reducir el impacto de la agricultura intensiva en los acuíferos", scores: { PP:0, PSOE:2, Vox:0, AdA:2, PorA:3, SALF:0 } },
+      { text: "Las restricciones medioambientales dañan a los agricultores; hay que priorizar el sector primario", scores: { PP:1, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:2 } },
+      { text: "El modelo productivo debe cambiar: soberanía alimentaria, fin al extractivismo y más espacios naturales protegidos", scores: { PP:0, PSOE:0, Vox:0, AdA:3, PorA:3, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Educación",
+    text: "¿Qué modelo educativo prefieres para Andalucía?",
+    options: [
+      { text: "Libertad de elección de centro (concertada incluida) y fomento de la excelencia académica", scores: { PP:3, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:2 } },
+      { text: "Fortalecer la escuela pública, aumentar su financiación y reducir las desigualdades", scores: { PP:0, PSOE:3, Vox:0, AdA:2, PorA:3, SALF:0 } },
+      { text: "Devolverle autoridad al profesor y eliminar contenidos ideológicos de los planes de estudio", scores: { PP:1, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:2 } },
+      { text: "Educación pública, gratuita en todos los tramos (libros, comedor, transporte) y laica", scores: { PP:0, PSOE:1, Vox:0, AdA:3, PorA:3, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Turismo y economía",
+    text: "¿Cómo valoras el modelo económico basado en turismo?",
+    options: [
+      { text: "El turismo es un motor clave; hay que potenciarlo y atraer más inversión privada", scores: { PP:3, PSOE:1, Vox:2, AdA:0, PorA:0, SALF:2 } },
+      { text: "Hay que regular mejor el turismo y diversificar la economía para mejorar la calidad del empleo", scores: { PP:0, PSOE:3, Vox:0, AdA:1, PorA:2, SALF:0 } },
+      { text: "El turismo también presiona la vivienda; hay que limitar pisos turísticos en zonas tensionadas", scores: { PP:0, PSOE:2, Vox:0, AdA:2, PorA:3, SALF:0 } },
+      { text: "Andalucía necesita reindustrializarse y apostar por sectores propios, sin depender del turismo", scores: { PP:0, PSOE:0, Vox:0, AdA:3, PorA:2, SALF:1 } },
+    ]
+  },
+  {
+    tag: "Financiación autonómica",
+    text: "Sobre la financiación de Andalucía respecto al Estado:",
+    options: [
+      { text: "Andalucía está infrafinanciada; hay que exigir más fondos dentro del sistema de solidaridad territorial", scores: { PP:2, PSOE:3, Vox:0, AdA:1, PorA:2, SALF:0 } },
+      { text: "Hay que reformar el sistema para que Andalucía reciba lo que le corresponde por población real", scores: { PP:3, PSOE:1, Vox:2, AdA:1, PorA:1, SALF:2 } },
+      { text: "Las comunidades deben tener más autonomía fiscal para no depender tanto del Gobierno central", scores: { PP:1, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:3 } },
+      { text: "Andalucía necesita más competencias propias reales: en economía, trabajo y recursos naturales", scores: { PP:0, PSOE:0, Vox:0, AdA:3, PorA:2, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Igualdad de género",
+    text: "¿Cuál es tu postura sobre las políticas de igualdad de género?",
+    options: [
+      { text: "Son importantes pero deben basarse en datos objetivos, sin cuotas; apoyar a víctimas reales", scores: { PP:3, PSOE:0, Vox:0, AdA:0, PorA:0, SALF:1 } },
+      { text: "Hay que reforzar las políticas de igualdad, los recursos contra la violencia machista y corregir la brecha salarial", scores: { PP:0, PSOE:3, Vox:0, AdA:2, PorA:3, SALF:0 } },
+      { text: "El feminismo radical ha ido demasiado lejos; hay que proteger también a los hombres de falsas denuncias", scores: { PP:0, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:2 } },
+      { text: "Feminismo interseccional: unir la lucha de género con la de clase social, racismo y diversidad", scores: { PP:0, PSOE:0, Vox:0, AdA:3, PorA:3, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Canal Sur y medios públicos",
+    text: "¿Qué debería hacerse con Canal Sur y los medios públicos andaluces?",
+    options: [
+      { text: "Mantenerlos con una gestión más eficiente y profesional", scores: { PP:3, PSOE:1, Vox:0, AdA:0, PorA:1, SALF:0 } },
+      { text: "Reforzar su independencia editorial y dotarlos de más presupuesto", scores: { PP:0, PSOE:3, Vox:0, AdA:2, PorA:3, SALF:0 } },
+      { text: "Privatizarlos o reducirlos al mínimo; el dinero público no debe financiar medios de comunicación", scores: { PP:0, PSOE:0, Vox:2, AdA:0, PorA:0, SALF:3 } },
+      { text: "Democratizarlos con control ciudadano real, fuera de la influencia de partidos y empresas", scores: { PP:0, PSOE:0, Vox:0, AdA:3, PorA:2, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Dependencia y mayores",
+    text: "Sobre el sistema de atención a la dependencia en Andalucía:",
+    options: [
+      { text: "Hay que agilizarlo; la burocracia es excesiva y hay que abrir más al sector privado para reducir listas", scores: { PP:3, PSOE:0, Vox:2, AdA:0, PorA:0, SALF:1 } },
+      { text: "Hay que aumentar los recursos públicos, contratar más personal y reducir las listas de espera", scores: { PP:0, PSOE:3, Vox:0, AdA:2, PorA:3, SALF:0 } },
+      { text: "La familia debe tener más ayudas directas para poder cuidar a sus mayores en casa", scores: { PP:2, PSOE:1, Vox:3, AdA:0, PorA:0, SALF:2 } },
+      { text: "Debe ser un derecho universal gestionado 100% públicamente, con cuidadoras bien pagadas", scores: { PP:0, PSOE:1, Vox:0, AdA:3, PorA:3, SALF:0 } },
+    ]
+  },
+  {
+    tag: "Modelo de España",
+    text: "¿Qué relación debería tener Andalucía con el resto de España?",
+    options: [
+      { text: "Andalucía dentro de una España unida; no a los privilegios de unas comunidades sobre otras", scores: { PP:3, PSOE:2, Vox:3, AdA:0, PorA:1, SALF:2 } },
+      { text: "Un federalismo que garantice igualdad entre territorios y más autogobierno real para todos", scores: { PP:0, PSOE:3, Vox:0, AdA:1, PorA:2, SALF:0 } },
+      { text: "Andalucía necesita más soberanía real sobre sus recursos naturales y sus decisiones económicas", scores: { PP:0, PSOE:0, Vox:0, AdA:3, PorA:2, SALF:1 } },
+      { text: "España centralizada y fuerte; no a los nacionalismos ni a los privilegios forales de ninguna comunidad", scores: { PP:1, PSOE:0, Vox:3, AdA:0, PorA:0, SALF:2 } },
+    ]
+  },
+];
+
+const parties = {
+  PP:   { name: "Partido Popular (PP)",         color: "#0067B3" },
+  PSOE: { name: "PSOE-A",                        color: "#E30613" },
+  Vox:  { name: "Vox",                           color: "#63BE21" },
+  AdA:  { name: "Adelante Andalucía",            color: "#7A2048" },
+  PorA: { name: "Por Andalucía",                 color: "#E05A1A" },
+  SALF: { name: "Se Acabó La Fiesta (SALF)",     color: "#1a1a1a" },
+};
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+function render() {
+  const q = questions[current];
+  document.getElementById('questionTag').textContent = q.tag;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('progressLabel').textContent = 'Pregunta ' + (current+1) + ' de ' + questions.length;
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach(function(opt, i) {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[current] === i ? ' selected' : '');
+    btn.textContent = opt.text;
+    btn.onclick = function() { selectOpt(i); };
+    container.appendChild(btn);
+  });
+
+  document.getElementById('prevBtn').style.visibility = current === 0 ? 'hidden' : 'visible';
+  document.getElementById('nextBtn').disabled = answers[current] === null;
+  document.getElementById('nextBtn').textContent = current === questions.length - 1 ? 'Ver resultados →' : 'Siguiente →';
+
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  void card.offsetHeight;
+  card.style.animation = '';
+}
+
+function selectOpt(i) {
+  answers[current] = i;
+  document.querySelectorAll('.option-btn').forEach(function(b, j) {
+    b.classList.toggle('selected', j === i);
+  });
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQ() {
+  if (current < questions.length - 1) { current++; render(); }
+  else showResults();
+}
+
+function prevQ() {
+  if (current > 0) { current--; render(); }
+}
+
+function showResults() {
+  const scores = { PP:0, PSOE:0, Vox:0, AdA:0, PorA:0, SALF:0 };
+  const maxPossible = { PP:0, PSOE:0, Vox:0, AdA:0, PorA:0, SALF:0 };
+
+  questions.forEach(function(q, qi) {
+    Object.keys(parties).forEach(function(p) {
+      maxPossible[p] += Math.max.apply(null, q.options.map(function(o) { return o.scores[p] || 0; }));
+    });
+    if (answers[qi] !== null) {
+      const chosen = q.options[answers[qi]].scores;
+      Object.keys(chosen).forEach(function(p) { scores[p] += chosen[p]; });
+    }
+  });
+
+  const pcts = {};
+  Object.keys(parties).forEach(function(p) {
+    pcts[p] = maxPossible[p] > 0 ? Math.round((scores[p] / maxPossible[p]) * 100) : 0;
+  });
+
+  const sorted = Object.entries(pcts).sort(function(a, b) { return b[1] - a[1]; });
+
+  document.getElementById('questionWrap').style.display = 'none';
+  document.getElementById('resultsWrap').style.display = 'block';
+
+  const container = document.getElementById('resultsContainer');
+  container.innerHTML = '';
+
+  sorted.forEach(function(entry, idx) {
+    const key = entry[0]; const pct = entry[1];
+    const party = parties[key];
+    const div = document.createElement('div');
+    div.className = 'party-result' + (idx === 0 ? ' top' : '');
+    div.innerHTML =
+      '<div class="party-rank">' + (idx+1) + '</div>' +
+      '<div class="party-info">' +
+        '<div class="party-name">' + party.name + '</div>' +
+        '<div class="party-bar-wrap"><div class="party-bar" style="background:' + party.color + ';width:0%" data-w="' + pct + '"></div></div>' +
+      '</div>' +
+      '<div class="party-pct">' + pct + '%</div>';
+    container.appendChild(div);
+  });
+
+  setTimeout(function() {
+    document.querySelectorAll('.party-bar').forEach(function(bar) {
+      bar.style.width = bar.dataset.w + '%';
+    });
+  }, 100);
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('questionWrap').style.display = 'block';
+  document.getElementById('resultsWrap').style.display = 'none';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
